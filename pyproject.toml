@@ -1,0 +1,7 @@
+[project]
+name = "recallledger"
+version = "1.0.0"
+description = "Multi-agent shared memory (Meko MCP) + hash-chained decision audit + token-efficiency benchmark. ContextCon submission."
+requires-python = ">=3.10"
+dependencies = []
+license = {text = "MIT"}
