@@ -1,0 +1,37 @@
+name: Make presentation
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q fpdf2
+      - name: Build PDF
+        run: |
+          python3 <<'PY'
+          from fpdf import FPDF
+          pages=[
+          ('RecallLedger','Shared memory agents can cite, auditors can verify.\n\nContextCon: Remember Everything\nChallenge 2: Never Solve It Twice\n\nRepo: github.com/kxx115/recall-ledger\nVideo: youtu.be/7SPPdg8BUp4'),
+          ('Problem','- Agents re-derive the same lessons every session.\n- Context-stuffing burns tokens.\n- Decisions cannot be replayed or audited: which memory caused this action?'),
+          ('Solution','- Private memory promoted to shared memory with provenance.\n- Recurring incidents retrieve prior lessons instead of re-solving.\n- Hash-chained audit log: every decision cites memory id + retrieval score.\n- Tampering is detectable; verify_chain() replays the chain.'),
+          ('How it works','Planner / coder / reviewer agents work 12 recurring incidents.\n\nobserve -> retrieve -> decide (cite) -> audit append (hash chain) -> promote lesson to shared memory.\n\nPython, pure stdlib, zero dependencies. SQLite local fallback.'),
+          ('Measured results','Demo corpus, 12 incidents, reproducible:\n\n- Tokens 4,296 vs 97,605 context-stuffing: -95.6%\n- vs 6,810 private-only: -36.9%\n- 8/12 tasks resolved by reusing shared memory\n- 10/10 tests pass'),
+          ('Honest Meko boundary','Meko integration interface is READY:\n- MCP client: memory_add / memory_promote / context_search\n- Datapack routing, verified against a local mock in tests\n\nMeko is NOT live in this submission. A real MEKO_API_KEY is pending.\nWithout a key: local SQLite fallback, labelled sqlite-local-fallback / LOCAL ONLY.\nWe never claim Meko storage we did not do.'),
+          ('Run it','No install, no API key (Python 3.10+):\n\ngit clone https://github.com/kxx115/recall-ledger\ncd recall-ledger\npython -m unittest discover -s tests -v\npython demo.py\npython demo.py --verify-only'),
+          ]
+          pdf=FPDF(orientation='L',unit='mm',format='A4')
+          pdf.set_auto_page_break(True,15)
+          for title,body in pages: pdf.add_page(); pdf.set_font('helvetica','B',30); pdf.multi_cell(0,14,title); pdf.ln(6); pdf.set_font('helvetica','',17); pdf.multi_cell(0,9,body)
+          pdf.output('RecallLedger-presentation.pdf')
+          PY
+      - name: Commit PDF
+        run: |
+          rm -f .github/workflows/make-presentation.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Add presentation PDF" || exit 0
+          git push
