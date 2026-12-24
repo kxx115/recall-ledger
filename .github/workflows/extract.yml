@@ -1,0 +1,25 @@
+name: Extract
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract archive
+        run: |
+          mkdir -p /tmp/extracted
+          unzip -o recall-ledger.zip -d /tmp/extracted
+          count=$(find /tmp/extracted -mindepth 1 -maxdepth 1 | wc -l)
+          first=$(find /tmp/extracted -mindepth 1 -maxdepth 1 | head -1)
+          if [ "$count" = "1" ] && [ -d "$first" ]; then cp -a "$first"/. .; else cp -a /tmp/extracted/. .; fi
+          rm -f recall-ledger.zip
+          rm -f .github/workflows/extract.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Extract RecallLedger" || exit 0
+          git push
